@@ -20,8 +20,8 @@ function fail(error){console.error(error);status.textContent='Не удалос�
 retry.onclick=()=>location.reload();
 function banner(message,type){console[type==='error'?'error':'warn'](message);if(type==='error'){notice.textContent=message;notice.hidden=false;}}
 const buildUrl='Build';
-const config={dataUrl:buildUrl+'/BuildColorConquest.data',frameworkUrl:buildUrl+'/BuildColorConquest.framework.js',
-codeUrl:buildUrl+'/BuildColorConquest.wasm',
+const config={dataUrl:buildUrl+'/BuildColorConquest.data.unityweb',frameworkUrl:buildUrl+'/BuildColorConquest.framework.js.unityweb',
+codeUrl:buildUrl+'/BuildColorConquest.wasm.unityweb',
 streamingAssetsUrl:'StreamingAssets',companyName:"Re.Games",productName:"ColorConquest",productVersion:"1.0",showBanner:banner,matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,MAX_DPR)};
 const script=document.createElement('script');script.src=buildUrl+'/BuildColorConquest.loader.js';script.onerror=fail;script.onload=()=>{createUnityInstance(canvas,config,p=>{const n=Math.max(0,Math.min(100,Math.round(p*100)));document.getElementById('fill').style.width=n+'%';document.querySelector('.track').setAttribute('aria-valuenow',n);status.textContent='Загрузка… '+n+'%';}).then(instance=>{window.unityInstance=instance;loading.hidden=true;}).catch(fail);};document.body.appendChild(script);
 </script></body></html>
