@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ColorConquest</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#082a38;color:#fff;font-family:system-ui,sans-serif;overscroll-behavior:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#175b68,#071d2b 80%)}#viewport{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-items:center}#available{width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center}#game{position:relative;overflow:hidden;background:#103e4d;box-shadow:0 0 60px #0007}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 35%,#236d80,#092c40 75%);padding:8%;text-align:center}#loading[hidden]{display:none}h1{font-size:clamp(24px,5vmin,48px);line-height:1.05;margin:0;color:#ffe5a0;text-shadow:0 3px 0 #80501e,0 6px 12px #0008;letter-spacing:.04em}.crown{font-size:54px;color:#ffd46c;text-shadow:0 3px 0 #80501e}.track{width:85%;height:24px;border:2px solid #d5a74e;border-radius:20px;background:#071e32;overflow:hidden;box-shadow:0 3px 8px #0008;position:relative}.fill{height:100%;width:0;background:linear-gradient(#ffe78c,#e9a629);border-radius:18px;position:relative;overflow:hidden;transition:width .15s linear}.fill:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%);transform:translateX(-100%);animation:shine 1.8s infinite}@keyframes shine{to{transform:translateX(100%)}}#status{font-size:14px;color:#d4e5e9}#retry{padding:10px 24px;border:2px solid #d5a74e;border-radius:12px;background:#193e59;color:white;font:inherit;cursor:pointer}#notice{position:absolute;top:8px;left:8px;right:8px;background:#502b28;padding:10px;border-radius:8px;z-index:3;font-size:13px}#notice[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fill:after{animation:none}.fill{transition:none}}
+</style>
+</head>
+<body><div id="viewport"><div id="available"><main id="game"><canvas id="unity-canvas" width="1080" height="1440" tabindex="0" aria-label="Color Conquest"></canvas><div id="loading"><div class="crown" aria-hidden="true">♛</div><h1>COLOR<br>CONQUEST</h1><div class="track" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div><div id="status" aria-live="polite">Загрузка… 0%</div><button id="retry" hidden>Повторить</button></div><div id="notice" hidden></div></main></div></div>
+<script>
+const ASPECT_WIDTH = 1080, ASPECT_HEIGHT = 1440;
+const MAX_DPR = 2;
+const available = document.getElementById('available'), game = document.getElementById('game'), canvas = document.getElementById('unity-canvas');
+function fit(){const w=available.clientWidth,h=available.clientHeight;const scale=Math.min(w/ASPECT_WIDTH,h/ASPECT_HEIGHT);game.style.width=(ASPECT_WIDTH*scale)+'px';game.style.height=(ASPECT_HEIGHT*scale)+'px';}
+new ResizeObserver(fit).observe(available);window.addEventListener('resize',fit);fit();
+const loading=document.getElementById('loading'),status=document.getElementById('status'),retry=document.getElementById('retry'),notice=document.getElementById('notice');
+function fail(error){console.error(error);status.textContent='Не удалось загрузить игру.';retry.hidden=false;loading.hidden=false;}
+retry.onclick=()=>location.reload();
+function banner(message,type){console[type==='error'?'error':'warn'](message);if(type==='error'){notice.textContent=message;notice.hidden=false;}}
+const buildUrl='Build';
+const config={dataUrl:buildUrl+'/BuildColorConquest.data',frameworkUrl:buildUrl+'/BuildColorConquest.framework.js',
+codeUrl:buildUrl+'/BuildColorConquest.wasm',
+streamingAssetsUrl:'StreamingAssets',companyName:"Re.Games",productName:"ColorConquest",productVersion:"1.0",showBanner:banner,matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,MAX_DPR)};
+const script=document.createElement('script');script.src=buildUrl+'/BuildColorConquest.loader.js';script.onerror=fail;script.onload=()=>{createUnityInstance(canvas,config,p=>{const n=Math.max(0,Math.min(100,Math.round(p*100)));document.getElementById('fill').style.width=n+'%';document.querySelector('.track').setAttribute('aria-valuenow',n);status.textContent='Загрузка… '+n+'%';}).then(instance=>{window.unityInstance=instance;loading.hidden=true;}).catch(fail);};document.body.appendChild(script);
+</script></body></html>
