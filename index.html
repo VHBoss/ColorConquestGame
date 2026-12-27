@@ -1,27 +1,439 @@
-<!doctype html>
-<html lang="ru">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ColorConquest</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#082a38;color:#fff;font-family:system-ui,sans-serif;overscroll-behavior:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at center,#175b68,#071d2b 80%)}#viewport{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-items:center}#available{width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center}#game{position:relative;overflow:hidden;background:#103e4d;box-shadow:0 0 60px #0007}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 35%,#236d80,#092c40 75%);padding:8%;text-align:center}#loading[hidden]{display:none}h1{font-size:clamp(24px,5vmin,48px);line-height:1.05;margin:0;color:#ffe5a0;text-shadow:0 3px 0 #80501e,0 6px 12px #0008;letter-spacing:.04em}.crown{font-size:54px;color:#ffd46c;text-shadow:0 3px 0 #80501e}.track{width:85%;height:24px;border:2px solid #d5a74e;border-radius:20px;background:#071e32;overflow:hidden;box-shadow:0 3px 8px #0008;position:relative}.fill{height:100%;width:0;background:linear-gradient(#ffe78c,#e9a629);border-radius:18px;position:relative;overflow:hidden;transition:width .15s linear}.fill:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%);transform:translateX(-100%);animation:shine 1.8s infinite}@keyframes shine{to{transform:translateX(100%)}}#status{font-size:14px;color:#d4e5e9}#retry{padding:10px 24px;border:2px solid #d5a74e;border-radius:12px;background:#193e59;color:white;font:inherit;cursor:pointer}#notice{position:absolute;top:8px;left:8px;right:8px;background:#502b28;padding:10px;border-radius:8px;z-index:3;font-size:13px}#notice[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fill:after{animation:none}.fill{transition:none}}
-</style>
+    <meta charset="utf-8">
+    <title>Garden Clash</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="./style.css">
+
+    <!-- Yandex Games SDK -->
+    <script src="/sdk.js"></script>
+
+    <style>
+        canvas:focus {
+            outline: none;
+        }
+
+        html, body {
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: rgba(0,0,0,0);
+            height: 100%;
+        }
+    </style>
+
+    <!-- Analytics: set the actual counter ID before publishing. -->
+    <script>
+        window.ccMetrikaId = 106647592;
+        if (window.ccMetrikaId > 0) {
+            window.ym = window.ym || function() {
+                (window.ym.a = window.ym.a || []).push(arguments);
+            };
+            window.ym.l = Date.now();
+            var metrika = document.createElement('script');
+            metrika.async = true;
+            metrika.src = 'https://mc.yandex.ru/metrika/tag.js';
+            document.head.appendChild(metrika);
+            window.ym(window.ccMetrikaId, 'init', {clickmap:false,
+                trackLinks:false, accurateTrackBounce:true, webvisor:false});
+        }
+    </script>
+    <!-- Additional head modules -->
+
 </head>
-<body><div id="viewport"><div id="available"><main id="game"><canvas id="unity-canvas" width="1080" height="1440" tabindex="0" aria-label="Color Conquest"></canvas><div id="loading"><div class="crown" aria-hidden="true">♛</div><h1>COLOR<br>CONQUEST</h1><div class="track" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div><div id="status" aria-live="polite">Загрузка… 0%</div><button id="retry" hidden>Повторить</button></div><div id="notice" hidden></div></main></div></div>
-<script>
-const ASPECT_WIDTH = 1080, ASPECT_HEIGHT = 1440;
-const MAX_DPR = 2;
-const available = document.getElementById('available'), game = document.getElementById('game'), canvas = document.getElementById('unity-canvas');
-function fit(){const w=available.clientWidth,h=available.clientHeight;const scale=Math.min(w/ASPECT_WIDTH,h/ASPECT_HEIGHT);game.style.width=(ASPECT_WIDTH*scale)+'px';game.style.height=(ASPECT_HEIGHT*scale)+'px';}
-new ResizeObserver(fit).observe(available);window.addEventListener('resize',fit);fit();
-const loading=document.getElementById('loading'),status=document.getElementById('status'),retry=document.getElementById('retry'),notice=document.getElementById('notice');
-function fail(error){console.error(error);status.textContent='Не удалось загрузить игру.';retry.hidden=false;loading.hidden=false;}
-retry.onclick=()=>location.reload();
-function banner(message,type){console[type==='error'?'error':'warn'](message);if(type==='error'){notice.textContent=message;notice.hidden=false;}}
-const buildUrl='Build';
-const config={dataUrl:buildUrl+'/BuildColorConquest.data.unityweb',frameworkUrl:buildUrl+'/BuildColorConquest.framework.js.unityweb',
-codeUrl:buildUrl+'/BuildColorConquest.wasm.unityweb',
-streamingAssetsUrl:'StreamingAssets',companyName:"Re.Games",productName:"ColorConquest",productVersion:"1.0",showBanner:banner,matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,MAX_DPR)};
-const script=document.createElement('script');script.src=buildUrl+'/BuildColorConquest.loader.js';script.onerror=fail;script.onload=()=>{createUnityInstance(canvas,config,p=>{const n=Math.max(0,Math.min(100,Math.round(p*100)));document.getElementById('fill').style.width=n+'%';document.querySelector('.track').setAttribute('aria-valuenow',n);status.textContent='Загрузка… '+n+'%';}).then(instance=>{window.unityInstance=instance;loading.hidden=true;}).catch(fail);};document.body.appendChild(script);
-</script></body></html>
+<body class="dark">
+
+    <div id="unity-container" class="unity-desktop">
+        <canvas id="unity-canvas" tabindex="-1"></canvas>
+    </div>
+    <div id="loading-cover">
+        <div id="unity-loading-bar">
+            <div class="loading-art" aria-hidden="true">
+                <div id="unity-logo"><img src="Images/logo.png"></div>
+            </div>
+            <h1 id="game-title">Garden Clash</h1>
+            <p id="loading-status" role="status">Loading…</p>
+            <div id="unity-progress-bar-empty" role="progressbar"
+                 aria-labelledby="loading-status" aria-valuemin="0" aria-valuemax="100">
+                <div id="unity-progress-bar-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional body modules -->
+
+    <script>
+        const hideFullScreenButton = "";
+        const buildUrl = "Build";
+        const loaderUrl = buildUrl + "/BuildColorConquest.loader.js";
+        const config = {
+            dataUrl: buildUrl + "/BuildColorConquest.data.unityweb",
+            frameworkUrl: buildUrl + "/BuildColorConquest.framework.js.unityweb",
+            codeUrl: buildUrl + "/BuildColorConquest.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+            companyName: "Re.Games",
+            productName: "GardenClash",
+            productVersion: "1.0"
+        };
+
+        const container = document.querySelector("#unity-container");
+        const canvas = document.querySelector("#unity-canvas");
+        const loadingCover = document.querySelector("#loading-cover");
+        const progressBarEmpty = document.querySelector("#unity-progress-bar-empty");
+        const progressBarFull = document.querySelector("#unity-progress-bar-full");
+        const loadingStatus = document.querySelector("#loading-status");
+        const loadingTitle = document.querySelector("#game-title");
+        let loadingFailed = false;
+        let unityStarting = false;
+
+        function setLoadingLanguage(language) {
+            const russian = /^ru(?:[-_]|$)/i.test(language || "");
+            document.documentElement.lang = russian ? "ru" : "en";
+            loadingTitle.textContent = russian ? "Битва садоводов" : "Garden Clash";
+            document.title = loadingTitle.textContent;
+            loadingStatus.textContent = loadingFailed
+                ? (russian ? "Не удалось загрузить игру. Обновите страницу."
+                           : "Could not load the game. Reload the page.")
+                : (russian ? "Загрузка…" : "Loading…");
+        }
+
+        function showLoadingError(error) {
+            console.error(error);
+            loadingFailed = true;
+            progressBarEmpty.hidden = true;
+            setLoadingLanguage(document.documentElement.lang);
+        }
+
+        setLoadingLanguage("en");
+        const customLogo = document.querySelector("#unity-logo img");
+        if (customLogo) {
+            customLogo.addEventListener("error", () => { customLogo.hidden = true; });
+            if (customLogo.complete && !customLogo.naturalWidth) customLogo.hidden = true;
+        }
+
+        const canFullscreen = (function () {
+            for (const key of [
+                'exitFullscreen',
+                'webkitExitFullscreen',
+                'webkitCancelFullScreen',
+                'mozCancelFullScreen',
+                'msExitFullscreen',
+            ]) {
+                if (key in document) {
+                    return true;
+                }
+            }
+            return false;
+        }());
+
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+            container.className = "unity-mobile";
+            //config.devicePixelRatio = 1;
+        }
+
+        // The background image when loading the game. When building a build, the code changes depending on the project settings.
+        loadingCover.style.background = "url('Images/background.png') center / cover";
+        loadingCover.style.display = "";
+
+        let StartUnityInstance;
+        let ygGameInstance = null;
+        let ysdk = null;
+        let initYSDK = false;
+        let initSDKMessageSent = false;
+        let initGame = false;
+        let syncInit = false;
+        let isVisibility = true;
+        let isPausedGame = false;
+        let unityFocused = false;
+        const NO_DATA = 'no data';
+
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('visibilitychange', () => {
+            SetVisibility(!document.hidden);
+            SyncUnityFocus();
+        });
+        window.addEventListener('blur', () => {
+            unityFocused = false;
+            SetVisibility(false);
+        });
+        window.addEventListener('focus', () => {
+            unityFocused = ygGameInstance !== null;
+            SetVisibility(true);
+        });
+        canvas.addEventListener('blur', () => unityFocused = false);
+        canvas.addEventListener('focus', SyncUnityFocus);
+
+        window.addEventListener('pointerdown', () => {
+            FocusGame();
+            SetVisibility(true);
+        });
+        window.addEventListener('pointerdown', SyncUnityFocus, true);
+
+        window.addEventListener('resize', () => FocusGame());
+        document.addEventListener('fullscreenchange', () => FocusGame());
+
+        const oRequestPointerLock = Element.prototype.requestPointerLock;
+        Element.prototype.requestPointerLock = async function hkRequestPointerLock(...args) {
+            try {
+                (args[0] ||= {}).unadjustedMovement = true;
+                await oRequestPointerLock.apply(this, args);
+            } catch (err) {
+                console.log(err);
+            }
+        };
+
+        function InstallBlurFocusBlocker() {
+            if (!('onblur' in document)) return;
+            if (window.blurFocusHandlersInstalled) return;
+
+            window.addEventListener('blur', function () {
+                let blockerButton = document.createElement('button');
+                blockerButton.style.position = 'fixed';
+                blockerButton.style.top = '0';
+                blockerButton.style.left = '0';
+                blockerButton.style.width = '100%';
+                blockerButton.style.height = '100%';
+                blockerButton.style.zIndex = '9999';
+                blockerButton.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+                blockerButton.style.border = 'none';
+                blockerButton.style.cursor = 'default';
+
+                document.body.appendChild(blockerButton);
+
+                function removeBlocker() {
+                    if (blockerButton && blockerButton.parentNode) {
+                        blockerButton.parentNode.removeChild(blockerButton);
+                    }
+                    window.removeEventListener('focus', removeBlocker);
+                }
+
+                window.addEventListener('focus', removeBlocker);
+            });
+
+            window.blurFocusHandlersInstalled = true;
+        }
+
+        function FocusGame(checkingPauseStatus = true) {
+            if (!canvas) return;
+
+            requestAnimationFrame(() => {
+                if (checkingPauseStatus && isPausedGame) return;
+
+                const active = document.activeElement;
+                if (active && (active.tagName === 'INPUT' ||
+                    active.tagName === 'TEXTAREA' ||
+                    active.isContentEditable
+                )) {
+                    return;
+                }
+
+                canvas.focus({ preventScroll: true });
+            });
+        }
+
+        function SyncUnityFocus() {
+            if (ygGameInstance == null || unityFocused || document.hidden || !document.hasFocus()) return;
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' ||
+                active.tagName === 'TEXTAREA' ||
+                active.isContentEditable
+            )) {
+                return;
+            }
+            window.dispatchEvent(new FocusEvent('focus'));
+        }
+
+        function SetVisibility(visibility) {
+            if (ysdk !== null && initGame === true && isVisibility !== visibility) {
+                isVisibility = visibility;
+                if (!visibility) {
+                    YG2Instance('SetFocusWindowGame', 'false');
+                }
+                else {
+                    YG2Instance('SetFocusWindowGame', 'true');
+                }
+            }
+        }
+
+        const PauseCallback = () => {
+            isPausedGame = true;
+            YG2Instance('SetPauseGame', 'true');
+        };
+
+        const ResumeCallback = () => {
+            isPausedGame = false;
+            YG2Instance('SetPauseGame', 'false');
+            FocusGame();
+        };
+
+        const script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onerror = showLoadingError;
+        script.onload = () => {
+            StartUnityInstance = function () {
+                createUnityInstance(canvas, config, (progress) => {
+                    const percent = Math.round(Math.max(0, Math.min(1, progress)) * 100);
+                    progressBarEmpty.setAttribute("aria-valuenow", percent);
+                    progressBarFull.style.width = `${percent}%`;
+                }).then((unityInstance) => {
+                    ygGameInstance = unityInstance;
+                    SendInitSDKComplete();
+
+                    loadingCover.style.background = "";
+                    loadingCover.style.display = "none";
+                    unityFocused = false;
+                    FocusGame();
+                    SyncUnityFocus();
+                    // Fill Background [Build Modify]
+                }).catch(showLoadingError);
+            };
+            
+            InstallBlurFocusBlocker();
+            InitYSDK();
+            
+            if (IsLocalHost() || syncInit)
+                StartUnityInstance_IfUnloaded();
+        };
+
+        function StartUnityInstance_IfUnloaded() {
+            if (unityStarting || !StartUnityInstance) return;
+            unityStarting = true;
+            StartUnityInstance();
+        }
+
+        function IsLocalHost() {
+            try {
+                if (window.top !== window)
+                    return false;
+
+                const host = window.location.hostname;
+                const isLocalAddress = window.location.protocol === "file:" ||
+                    host === "localhost" ||
+                    host === "127.0.0.1" ||
+                    host === "::1" ||
+                    host.endsWith(".local");
+
+                if (isLocalAddress && !IsYandexSDKAvailable()) {
+                    LogStyledMessage("Local Host Without Yandex SDK");
+                    return true;
+                }
+
+                return false;
+            }
+            catch (error) {
+                console.error("Error checking the local host:", error);
+                return false;
+            }
+        }
+
+        function IsYandexSDKAvailable() {
+            return typeof YaGames !== "undefined" && typeof YaGames.init === "function";
+        }
+
+        function SendInitSDKComplete() {
+            if (!initYSDK || ygGameInstance == null || initSDKMessageSent)
+                return;
+
+            ygGameInstance.SendMessage('YG2Instance', 'InitSDKComplete');
+            initSDKMessageSent = true;
+        }
+
+        let pendingYG2Messages = [];
+        let pendingYG2Timer = null;
+
+        function YG2Instance(method, arg) {
+            if (ygGameInstance == null)
+                return;
+
+            if (!initGame || pendingYG2Messages.length > 0) {
+                pendingYG2Messages.push({ method: method, arg: arg });
+
+                if (pendingYG2Timer === null)
+                    pendingYG2Timer = setTimeout(FlushYG2Messages, 100);
+
+                return;
+            }
+
+            SendYG2Message(method, arg);
+        }
+
+        function FlushYG2Messages() {
+            pendingYG2Timer = null;
+
+            const queue = pendingYG2Messages;
+            pendingYG2Messages = [];
+
+            if (ygGameInstance == null)
+                return;
+
+            for (let i = 0; i < queue.length; i++)
+                SendYG2Message(queue[i].method, queue[i].arg);
+        }
+
+        function SendYG2Message(method, arg) {
+            if (arg === undefined)
+                ygGameInstance.SendMessage('YG2Instance', method);
+            else
+                ygGameInstance.SendMessage('YG2Instance', method, arg);
+        }
+
+        function LogStyledMessage(message, style = 'color: #FFDF73; background-color: #454545') {
+            console.log('%c' + message, style);
+        }
+
+        async function InitYSDK() {
+            try {
+                if (IsLocalHost()) return;
+
+                ysdk = await YaGames.init();
+                setLoadingLanguage(ysdk.environment?.i18n?.lang || "en");
+                ysdk.on('game_api_pause', PauseCallback);
+                ysdk.on('game_api_resume', ResumeCallback);
+
+                // Additional init0 modules
+
+                // Additional init1 modules
+
+                // Additional init2 modules
+
+                // Additional init modules
+
+                initYSDK = true;
+                SendInitSDKComplete();
+
+                LogStyledMessage('Init YandexSDK Success');
+
+            } catch (e) {
+                console.error('CRASH Initialization SDK: ', e);
+            }
+
+            if (!IsLocalHost() && !syncInit)
+                StartUnityInstance_IfUnloaded();
+        }
+
+        function InitGame() {
+            initGame = true;
+
+            setTimeout(function () {
+                if (isPausedGame == true)
+                    YG2Instance('SetPauseGame', 'true');
+            }, 0);
+
+            // Additional start modules
+        }
+
+        // Additional script modules
+
+        document.body.appendChild(script);
+    </script>
+</body>
+</html>
